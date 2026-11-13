@@ -1,0 +1,25 @@
+{
+  "id": "./index.html",
+  "name": "Inquisitor 1.2 — Academic Quick Recall",
+  "short_name": "Inquisitor 1.2",
+  "description": "Academic quick-recall buzzer system for Chromebook",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1a1a2e",
+  "theme_color": "#1a1a2e",
+  "orientation": "landscape",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

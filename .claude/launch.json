@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "inquisitor-app-12",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["serve.py", "3336"],
+      "port": 3336
+    }
+  ]
+}

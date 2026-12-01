@@ -570,6 +570,144 @@ body {
   color: #6cf;
 }
 
+/* Operator prompts: one-line hint at the very bottom of the scoreboards */
+#operator-prompt {
+  display: none;
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 2px 8px;
+  font-size: 0.7rem;
+  text-align: center;
+  color: #9ab;
+  background: rgba(0,0,0,0.35);
+  pointer-events: none;
+  z-index: 50;
+}
+body.prompts-on #scoreboard.active ~ #operator-prompt,
+body.prompts-on #cutthroat.active ~ #operator-prompt { display: block; }
+body.prompts-on #sb-footer, body.prompts-on #ct-footer { margin-bottom: 20px; }
+
+/* Computer Moderator: question strip on the scoreboards, and the Question Set dialog */
+#mod-panel {
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0 8px;
+  padding: 4px 10px;
+  background: #111130;
+  border: 1px solid #0078d4;
+  border-radius: 8px;
+  color: #eee;
+}
+#mod-text {
+  font-size: 1.05rem;
+  line-height: 1.3;
+  min-height: 2.6em;
+  max-height: 5.2em;
+  overflow-y: auto;
+  white-space: pre-line;
+}
+/* Question shown on screen: one big window for the audience (sizes follow the app width via --u) */
+#mod-panel.large {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 14px;
+  gap: 6px;
+}
+#mod-panel.large #mod-text {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-size: calc(var(--u, 8px) * 3.4);
+  line-height: 1.25;
+  font-weight: bold;
+  text-align: center;
+}
+#mod-panel.large #mod-text .mod-answer { color: #ffd700; margin-top: 0.4em; }
+#mod-panel.large #mod-count { font-size: 0.9rem; }
+/* ...and the rest of the classic board gives up some height to it */
+#scoreboard:has(#mod-panel.large) #buzz-team-label { height: 60px; font-size: 3rem; }
+#scoreboard:has(#mod-panel.large) .score-box { min-height: 84px; height: 100%; padding: 6px 10px 28px; }
+#scoreboard:has(#mod-panel.large) .score-box .score-value { font-size: 4.2rem; }
+#scoreboard:has(#mod-panel.large) .score-box .score-team-name { font-size: 1.1rem; bottom: 4px; }
+#scoreboard:has(#mod-panel.large) #score-row { flex: 0 0 auto; }
+#mod-panel.collapsed #mod-text { display: none; }
+#mod-name-slot:empty { display: none; }
+#mod-name-slot #buzz-player-label {
+  height: auto;
+  min-height: 52px;
+  font-size: calc(var(--u, 8px) * 3.2);
+  padding: 2px 8px;
+}
+#mod-panel { cursor: pointer; }
+#mod-controls, #mod-controls * { cursor: default; }
+#mod-controls .btn { cursor: pointer; }
+#mod-panel[data-empty="1"] #mod-text { color: #9ab; font-style: italic; }
+#mod-controls { display: flex; justify-content: space-between; align-items: center; }
+#mod-count { font-size: 0.75rem; color: #9ab; }
+#mod-buttons { display: flex; gap: 6px; }
+#mod-panel .btn { padding: 3px 16px; margin: 0; font-size: 0.9rem; line-height: 1.2; }
+#mod-panel .btn:disabled { opacity: 0.4; cursor: default; }
+/* Settings window: a panel beside the Computer Moderator menu option (positioned by moderator.js) */
+#mod-dialog {
+  position: absolute;
+  z-index: 300;
+}
+#mod-dialog-content {
+  position: relative;
+  background: #1a1a3a;
+  border: 2px solid #0078d4;
+  border-radius: 8px;
+  padding: 12px 18px 12px;
+  color: #eee;
+  width: 330px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+}
+#mod-dialog-content h3 { margin: 0 0 8px; font-size: 1.05rem; }
+.mod-x {
+  position: absolute; top: 4px; right: 8px;
+  background: none; border: none; color: #aaa; font-size: 1.4rem; line-height: 1; cursor: pointer;
+}
+.mod-x:hover { color: #fff; }
+.mod-group { margin-bottom: 8px; text-align: left; }
+.mod-group-title { font-size: 0.75rem; color: #88aaff; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
+.mod-group label { display: block; font-size: 0.9rem; padding: 1px 0; cursor: pointer; }
+.mod-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 0.9rem; }
+.mod-row > span { min-width: 58px; }
+#mod-dialog-content select { font-size: 0.9rem; padding: 2px; flex: 1; min-width: 0; }
+#mod-dialog-content input[type="password"] { font-size: 0.9rem; padding: 2px; width: 120px; }
+#mod-dialog-content .mod-row .btn { padding: 3px 10px; margin: 0; font-size: 0.8rem; }
+#mod-dialog-content > .btn { display: block; margin: 8px auto 0; padding: 6px 36px; }
+#mod-status { min-height: 2.6em; margin: 6px 0 0; font-size: 0.85rem; line-height: 1.3; text-align: left; }
+
+/* Change Channel / Transmitter Code dialog */
+#hw-dialog {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+#hw-dialog-content {
+  background: #1a1a3a;
+  border: 2px solid #0078d4;
+  border-radius: 10px;
+  padding: 24px 36px;
+  text-align: center;
+  color: #eee;
+  max-width: 460px;
+}
+#hw-dialog-content h3 { margin: 0 0 14px; }
+.hw-row { margin: 10px 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
+#hw-dialog-content input[type="number"] { width: 70px; font-size: 1.1rem; text-align: center; padding: 4px; }
+#hw-dialog-status { min-height: 3.2em; margin: 12px 0 6px; color: #6cf; line-height: 1.4; }
+
 /* Menu info overlay (About / Help) */
 #menu-msgbox {
   position: absolute;

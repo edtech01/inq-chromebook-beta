@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inquisitor 1.2 — Academic Quick Recall</title>
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=22">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1a1a2e">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -46,14 +46,29 @@
         <a href="#" id="menu-file-exit">Exit</a>
       </div>
     </div>
-    <div class="tab">Options
+    <div class="tab">Set-up Options
       <div class="tab-dropdown">
         <a href="#">Display Settings</a>
-        <label class="tab-dropdown-check"><input type="checkbox" id="opt-keep-stats"> Keep Match Stats</label>
-        <label class="tab-dropdown-check"><input type="checkbox" id="opt-voice-spotter"> Voice Spotter</label>
+        <a href="#" id="menu-opt-channel">Change Channel…</a>
+        <a href="#" id="menu-opt-unit">Change Transmitter Code…</a>
+      </div>
+    </div>
+    <div class="tab">Scoreboards
+      <div class="tab-dropdown">
         <div class="tab-dropdown-label">Scoreboard Type</div>
         <label class="tab-dropdown-check"><input type="radio" name="opt-scoreboard-mode" id="opt-mode-classic" value="classic" checked> Classic (2 Team)</label>
         <label class="tab-dropdown-check"><input type="radio" name="opt-scoreboard-mode" id="opt-mode-cutthroat" value="cutthroat"> Cut Throat (Individual)</label>
+      </div>
+    </div>
+    <div class="tab">Computer Assist
+      <div class="tab-dropdown">
+        <label class="tab-dropdown-check"><input type="checkbox" id="opt-keep-stats"> Keep Match Stats</label>
+        <label class="tab-dropdown-check"><input type="checkbox" id="opt-voice-spotter"> Voice Spotter</label>
+        <label class="tab-dropdown-check" data-keep-open><input type="checkbox" id="opt-computer-moderator"> Computer Moderator</label>
+        <div id="mod-options" style="display:none;">
+          <a href="#" id="menu-mod-set" data-keep-open>Moderator Settings…</a>
+        </div>
+        <label class="tab-dropdown-check"><input type="checkbox" id="opt-show-prompts"> Show Operator Prompts</label>
       </div>
     </div>
     <div class="tab">Info
@@ -119,6 +134,8 @@
       <h3>Current Options</h3>
       <div class="summary-row"><span class="summary-label">Keep Match Stats:</span> <span id="summary-keep-stats">Off</span></div>
       <div class="summary-row"><span class="summary-label">Voice Spotter:</span> <span id="summary-voice-spotter">Off</span></div>
+      <div class="summary-row"><span class="summary-label">Computer Moderator:</span> <span id="summary-computer-moderator">Off</span></div>
+      <div class="summary-row"><span class="summary-label">Operator Prompts:</span> <span id="summary-show-prompts">Off</span></div>
       <div class="summary-row"><span class="summary-label">Scoreboard Type:</span> <span id="summary-scoreboard-type">Classic (2 Team)</span></div>
     </div>
   </div>
@@ -126,6 +143,60 @@
   <div id="menu-footer">
     <button id="btn-stats" class="btn btn-secondary" disabled>STATS</button>
     <button id="btn-continue" class="btn btn-success">CONTINUE</button>
+  </div>
+
+  <!-- Change Channel / Change Transmitter Code dialog (HID commands 128+ch; 160+old then 192+new) -->
+  <div id="hw-dialog" style="display:none;">
+    <div id="hw-dialog-content">
+      <h3 id="hw-dialog-title"></h3>
+      <div id="hw-channel-body">
+        <label>Enter channel (0-15)</label>
+        <input type="number" id="hw-channel-input" min="0" max="15" step="1">
+      </div>
+      <div id="hw-unit-body">
+        <div class="hw-row">Press the button on the transmitter to change:
+          <button id="hw-detect" class="btn btn-secondary">Detect</button></div>
+        <div class="hw-row"><label>Current code</label>
+          <input type="number" id="hw-unit-old" min="0" max="31" step="1"></div>
+        <div class="hw-row"><label>New code (1-31)</label>
+          <input type="number" id="hw-unit-new" min="1" max="31" step="1"></div>
+      </div>
+      <div id="hw-dialog-status"></div>
+      <div>
+        <button id="hw-send" class="btn btn-primary">Send</button>
+        <button id="hw-close" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Computer Moderator settings: opens to the right of the menu option when it is ticked -->
+  <div id="mod-dialog" style="display:none;">
+    <div id="mod-dialog-content">
+      <button id="mod-close" class="mod-x" title="Close">&times;</button>
+      <h3>Computer Moderator</h3>
+      <div class="mod-group">
+        <div class="mod-group-title">How to present the questions</div>
+        <label><input type="radio" name="mod-mode" value="display"> Show questions on screen</label>
+        <label><input type="radio" name="mod-mode" value="read"> Read questions only</label>
+        <label><input type="radio" name="mod-mode" value="both" checked> Read and display questions</label>
+      </div>
+      <div class="mod-group">
+        <div class="mod-group-title">Questions from</div>
+        <label><input type="radio" name="mod-source" value="sample" checked> Free sample questions</label>
+        <label><input type="radio" name="mod-source" value="paid"> Subscription</label>
+        <div class="mod-row" id="mod-paid-row" style="display:none;">
+          <span>Password</span>
+          <input type="password" id="mod-password" autocomplete="off">
+          <button id="mod-signin" class="btn btn-secondary">Sign in</button>
+        </div>
+      </div>
+      <div class="mod-group">
+        <div class="mod-row"><span>Level</span><select id="mod-level"></select></div>
+        <div class="mod-row" id="mod-subject-row" style="display:none;"><span>Subject</span><select id="mod-subject"></select></div>
+      </div>
+      <div id="mod-status"></div>
+      <button id="mod-load" class="btn btn-primary">Load</button>
+    </div>
   </div>
 
   <!-- Info message box overlay (About / Help) -->
@@ -142,11 +213,11 @@
 
   <!-- Timers -->
   <div id="timer-row">
-    <div class="timer-box" id="response-timer-box">
+    <div class="timer-box" id="response-timer-box" data-prompt="Click: start the tossup timer. Right-click: start the bonus timer.">
       <div class="timer-label">RESPONSE TIMER</div>
       <div class="timer-value" id="response-timer-value">00</div>
     </div>
-    <div class="timer-box" id="match-timer-box">
+    <div class="timer-box" id="match-timer-box" data-prompt="Click: start the match timer. Right-click: call a 60-second timeout.">
       <div class="timer-label">MATCH TIMER</div>
       <div class="timer-value" id="match-timer-value">15:00</div>
     </div>
@@ -157,18 +228,18 @@
 
   <!-- Score boxes -->
   <div id="score-row">
-    <div class="score-box" id="score-box-0">
+    <div class="score-box" id="score-box-0" data-prompt="Click: add points. Right-click: subtract points.">
       <div class="score-value" id="score-val-0">0</div>
       <div class="score-team-name" id="score-name-0">Team One</div>
     </div>
-    <div class="score-box" id="score-box-1">
+    <div class="score-box" id="score-box-1" data-prompt="Click: add points. Right-click: subtract points.">
       <div class="score-value" id="score-val-1">0</div>
       <div class="score-team-name" id="score-name-1">Team Two</div>
     </div>
   </div>
 
   <!-- Buzzing player -->
-  <div id="buzz-player-label">&nbsp;</div>
+  <div id="buzz-player-label" data-prompt="Click: clear this buzz, reset the timer and re-arm the buzzers.">&nbsp;</div>
 
   <!-- Raw HID debug -->
   <div id="raw-byte-display"></div>
@@ -183,8 +254,8 @@
 
   <!-- Footer -->
   <div id="sb-footer">
-    <button id="btn-back-to-menu" class="btn btn-warning">MENU</button>
-    <button id="btn-buzzer-check" class="btn btn-secondary">Buzzer Check</button>
+    <button id="btn-back-to-menu" data-prompt="Pause the timers and return to the menu." class="btn btn-warning">MENU</button>
+    <button id="btn-buzzer-check" data-prompt="@check" class="btn btn-secondary">Buzzer Check</button>
   </div>
 
 </div>
@@ -194,11 +265,11 @@
 
   <!-- Timers -->
   <div id="ct-timer-row">
-    <div class="timer-box" id="ct-response-timer-box">
+    <div class="timer-box" id="ct-response-timer-box" data-prompt="Click: start the tossup timer. Right-click: start the bonus timer.">
       <div class="timer-label">RESPONSE TIMER</div>
       <div class="timer-value" id="ct-response-timer-value">00</div>
     </div>
-    <div class="timer-box" id="ct-match-timer-box">
+    <div class="timer-box" id="ct-match-timer-box" data-prompt="Click: start the match timer. Right-click: call a 60-second timeout.">
       <div class="timer-label">MATCH TIMER</div>
       <div class="timer-value" id="ct-match-timer-value">15:00</div>
     </div>
@@ -209,7 +280,7 @@
 
   <!-- Buzzed-in player + editable score -->
   <div id="ct-buzz-row">
-    <div id="ct-buzz-player-label">&nbsp;</div>
+    <div id="ct-buzz-player-label" data-prompt="Click: clear this buzz, reset the timer and re-arm the buzzers.">&nbsp;</div>
     <div id="ct-buzz-score-box">
       <div class="score-value" id="ct-buzz-score-value"></div>
     </div>
@@ -220,8 +291,8 @@
 
   <!-- Footer -->
   <div id="ct-footer">
-    <button id="ct-btn-back-to-menu" class="btn btn-warning">MENU</button>
-    <button id="ct-btn-buzzer-check" class="btn btn-secondary">Buzzer Check</button>
+    <button id="ct-btn-back-to-menu" data-prompt="Pause the timers and return to the menu." class="btn btn-warning">MENU</button>
+    <button id="ct-btn-buzzer-check" data-prompt="@check" class="btn btn-secondary">Buzzer Check</button>
   </div>
 
 </div>
@@ -274,7 +345,25 @@
   </div>
 </div>
 
+  <!-- Computer Moderator strip: moved by moderator.js into whichever scoreboard is shown -->
+  <div id="mod-panel" style="display:none;">
+    <div id="mod-name-slot"></div>
+    <div id="mod-text" data-prompt="Click here, or press the spacebar, to close the question and arm the buzzers."></div>
+    <div id="mod-controls">
+      <span id="mod-count"></span>
+      <span id="mod-buttons">
+        <button id="mod-next" class="btn btn-primary" data-prompt="Read and/or show the next question.">Next</button>
+        <button id="mod-repeat" class="btn btn-secondary" data-prompt="Read and/or show this question again.">Repeat</button>
+        <button id="mod-answer" class="btn btn-warning" data-prompt="Read and/or show the answer to this question.">Answer</button>
+      </span>
+    </div>
+  </div>
+
+  <!-- Operator prompt bar (Computer Assist > Show Operator Prompts) -->
+  <div id="operator-prompt"></div>
+
 </div><!-- #app-container -->
-<script src="app.js?v=49"></script>
+<script src="app.js?v=58"></script>
+<script src="moderator.js?v=9"></script>
 </body>
 </html>

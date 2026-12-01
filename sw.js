@@ -2,11 +2,12 @@
 // InqChrome1_1. Its cache names all start with CACHE_PREFIX, and activate deletes only
 // names with that prefix -- never InqChrome1_1's 'inquisitor-vNN' caches.
 const CACHE_PREFIX = 'inq12-';
-const CACHE = CACHE_PREFIX + 'v1';
+const CACHE = CACHE_PREFIX + 'v17';
 const ASSETS = [
   './',
   './index.html',
   './app.js',
+  './moderator.js',
   './style.css',
   './manifest.json',
   './icon-192.png',

@@ -48,6 +48,7 @@ const state = {
   keepStats: false,
   voiceSpotter: false,
   moderatorMode: 'both',    // Computer Moderator: 'display' | 'read' | 'both'
+  displayTheme: 'dark',     // 'dark' | 'light' (Set-up Options > Display Settings)
   computerModerator: false, // reads questions aloud from the online question bank (not built yet)
   showPrompts: false,       // hover hints at the bottom of the scoreboards
   stats: { teams: [], players: [] },
@@ -127,6 +128,13 @@ function handleHIDReport(event) {
   // Model 512 also carries players 1-2 on bits 6-7 of the 2nd byte (data[1]).
   const byte4 = data[3];
   const byte2 = data[1];
+
+  // Model 712: data byte 0 is the channel (frequency) assigned to the interface. Keep it current
+  // and show it first in the menu's Current Options list.
+  if (state.modelNumber === 712 && state.channel !== data[0]) {
+    state.channel = data[0];
+    updateChannelSummary();
+  }
 
   // Splash: on the first report, gate the MENU button on a firmware check —
   // the 3rd data byte (data[2]) must read 111 or the interface's firmware is too old.
@@ -247,6 +255,30 @@ async function resetBuzzers() {
   if (!state.hidDevice || !state.hidDevice.opened) {
     state.buzzLocked = false;
   }
+}
+
+// ── DISPLAY SETTINGS (Set-up Options): light or dark display ───────────────
+// body.theme-light switches the stylesheet's light palette on; dark is the original look.
+function applyTheme() {
+  document.body.classList.toggle('theme-light', state.displayTheme === 'light');
+  document.querySelectorAll('input[name="disp-theme"]').forEach(r => { r.checked = r.value === state.displayTheme; });
+}
+
+// The window opens immediately to the right of the Display Settings item (its menu stays open).
+function dispOpen() {
+  const dlg = $('disp-dialog');
+  dlg.style.display = 'block';
+  const anchor = $('menu-opt-display');
+  const menu = anchor.closest('.tab-dropdown');
+  const c = $('app-container').getBoundingClientRect();
+  const a = anchor.getBoundingClientRect();
+  const m = menu.getBoundingClientRect();
+  dlg.style.left = Math.round(m.right - c.left + 4) + 'px';
+  dlg.style.top = Math.max(0, Math.min(Math.round(a.top - c.top), Math.round(c.height - dlg.offsetHeight - 4))) + 'px';
+}
+
+function dispClose() {
+  $('disp-dialog').style.display = 'none';
 }
 
 // ── CHANGE CHANNEL / TRANSMITTER CODE (menu → Options) ──────────────────────
@@ -384,6 +416,7 @@ function promptText(el) {
 }
 
 function populateMenu() {
+  applyTheme();
   updateHwMenuVisibility();
   modStopSpeech();
   modUpdateMenu();
@@ -429,8 +462,16 @@ function populateMenu() {
   updateOptionsSummary();
 }
 
+// First line of the Current Options list: the interface's channel (Model 712 only; data byte 0).
+function updateChannelSummary() {
+  const wireless = state.modelNumber === 712;
+  $('summary-channel-row').style.display = wireless ? '' : 'none';
+  $('summary-channel').textContent = (wireless && state.channel !== undefined && state.channel !== null) ? state.channel : '--';
+}
+
 // Keeps the read-only "Current Options" summary in sync with the live settings.
 function updateOptionsSummary() {
+  updateChannelSummary();
   $('summary-keep-stats').textContent = state.keepStats ? 'On' : 'Off';
   $('summary-voice-spotter').textContent = state.voiceSpotter ? 'On' : 'Off';
   $('summary-computer-moderator').textContent = state.computerModerator ? 'On' : 'Off';
@@ -483,6 +524,7 @@ function buildSetupText() {
   lines.push(`keepStats=${state.keepStats}`);
   lines.push(`voiceSpotter=${state.voiceSpotter}`);
   lines.push(`computerModerator=${state.computerModerator}`);
+  lines.push(`displayTheme=${state.displayTheme}`);
   lines.push(`moderatorMode=${state.moderatorMode}`);
   lines.push(`showPrompts=${state.showPrompts}`);
   lines.push(`scoreboardMode=${state.scoreboardMode}`);
@@ -557,6 +599,8 @@ function applySetupText(text) {
   if (values.keepStats !== undefined) state.keepStats = values.keepStats === 'true';
   if (values.voiceSpotter !== undefined) state.voiceSpotter = values.voiceSpotter === 'true';
   if (values.computerModerator !== undefined) state.computerModerator = values.computerModerator === 'true';
+  if (values.displayTheme !== undefined) state.displayTheme = values.displayTheme === 'light' ? 'light' : 'dark';
+  applyTheme();
   if (['display', 'read', 'both'].includes(values.moderatorMode)) state.moderatorMode = values.moderatorMode;
   if (values.showPrompts !== undefined) state.showPrompts = values.showPrompts === 'true';
   if (values.scoreboardMode !== undefined) state.scoreboardMode = values.scoreboardMode === 'cutthroat' ? 'cutthroat' : 'classic';
@@ -616,9 +660,12 @@ function restoreDefaultSetup() {
   state.keepStats = false;
   state.voiceSpotter = false;
   state.computerModerator = false;
+  state.displayTheme = 'dark';
   state.moderatorMode = 'both';
   state.showPrompts = false;
   state.scoreboardMode = 'classic';
+  modResetAll();   // forget any loaded question set and close the moderator/display windows
+  dispClose();
   populateMenu();
   saveSetupToLocalStorage();
 }
@@ -636,11 +683,13 @@ function initMenu() {
       if (!wasOpen) dd.classList.add('open');
       // The settings window belongs to the Computer Assist menu: close it with the menu.
       if (!$('opt-computer-moderator').closest('.tab-dropdown').classList.contains('open')) modCloseDialog();
+      if (!$('menu-opt-display').closest('.tab-dropdown').classList.contains('open')) dispClose();
     });
   });
   document.addEventListener('click', () => {
     document.querySelectorAll('.tab-dropdown').forEach(d => d.classList.remove('open'));
     modCloseDialog();
+    dispClose();
   });
 
   $('menu-file-exit').addEventListener('click', (e) => {
@@ -663,6 +712,25 @@ function initMenu() {
     restoreDefaultSetup();
   });
 
+  // Set-up Options > Restore Factory Settings: the whole menu back to the "as installed" state
+  $('menu-opt-factory').addEventListener('click', (e) => {
+    e.preventDefault();
+    if (window.confirm('Restore all menu settings (team and player names, timers, options and display) to the as-installed state?')) {
+      restoreDefaultSetup();
+    }
+  });
+
+  $('menu-opt-display').addEventListener('click', (e) => { e.preventDefault(); dispOpen(); });
+  $('disp-dialog').addEventListener('click', (e) => e.stopPropagation());   // clicks inside must not close the menu
+  $('disp-close').addEventListener('click', dispClose);
+  document.querySelectorAll('input[name="disp-theme"]').forEach(r => {
+    r.addEventListener('change', (e) => {
+      if (!e.target.checked) return;
+      state.displayTheme = e.target.value;
+      applyTheme();
+      saveSetupToLocalStorage();
+    });
+  });
   $('menu-opt-channel').addEventListener('click', (e) => { e.preventDefault(); hwOpen('channel'); });
   $('menu-opt-unit').addEventListener('click', (e) => { e.preventDefault(); hwOpen('unit'); });
   $('hw-send').addEventListener('click', hwSend);
@@ -810,56 +878,48 @@ function playBuzzTone() {
 
 // ── SCOREBOARD ─────────────────────────────────────────────────────────────
 
-// Decode byte 4 (+ byte 2 for Model 512) → { teamIdx, playerIdx } using device PID as the model number
+// Decode byte 4 (+ byte 2 for Model 512) → { teamIdx, playerIdx } using device PID as the model number.
+// When several buttons are down at once one is picked at random.
 function decodeByte4(byte4, byte2, modelNumber) {
+  // Groups of pressed player numbers, highest priority first.
+  const groups = [];
+  const bitsToPlayers = (val, table) => {
+    const out = [];
+    for (let bit = 0; bit < 8; bit++) { if (val & (1 << bit)) out.push(table[bit]); }
+    return out;
+  };
+  let perTeam;
   if (modelNumber === 712) {
-    // Byte 4 is the 1-based player number
-    // 1–5  → Team One,  playerIdx = byte4 - 1
-    // 6–10 → Team Two,  playerIdx = byte4 - 6
-    if (byte4 >= 1 && byte4 <= 5)  return { teamIdx: 0, playerIdx: byte4 - 1 };
-    if (byte4 >= 6 && byte4 <= 10) return { teamIdx: 1, playerIdx: byte4 - 6 };
-    return null;
-  }
-  if (modelNumber === 2012 || modelNumber === 4097) {
-    // XOR with 255, isolate one bit randomly if multiple set, then map bit position to
-    // player number via BIT_TO_PLAYER. Bits 6 and 7 are swapped on the physical device:
-    // bit 6 = player 8, bit 7 = player 7.
-    let val = byte4 ^ 255;
-    if (val === 0) return null;
-    const setBits = [];
-    for (let bit = 0; bit < 8; bit++) { if (val & (1 << bit)) setBits.push(bit); }
-    let bit = setBits.length > 1 ? setBits[Math.floor(Math.random() * setBits.length)] : setBits[0];
-    const BIT_TO_PLAYER = [1, 2, 3, 4, 5, 6, 8, 7];
-    const playerNum = BIT_TO_PLAYER[bit];
-    if (playerNum >= 1 && playerNum <= 4) return { teamIdx: 0, playerIdx: playerNum - 1 };
-    if (playerNum >= 5 && playerNum <= 8) return { teamIdx: 1, playerIdx: playerNum - 5 };
-    return null;
-  }
-  if (modelNumber === 512) {
-    // 10-player device, measured directly from hardware:
-    // Players 1-2 come from bits 6-7 of the 2nd report byte (data[1]), XOR 192,
-    // active-low. Players 3-10 come from byte 4, XOR 255, active-low, via a
-    // bit->player table that is NOT the same ordering as Model 2012's.
+    // Byte 4 is the 1-based player number: 1-5 Team One, 6-10 Team Two
+    perTeam = 5;
+    groups.push(byte4 >= 1 && byte4 <= 10 ? [byte4] : []);
+  } else if (modelNumber === 2012 || modelNumber === 4097) {
+    // XOR with 255, bit position -> player. Bits 6 and 7 are swapped on the physical device.
+    perTeam = 4;
+    groups.push(bitsToPlayers(byte4 ^ 255, [1, 2, 3, 4, 5, 6, 8, 7]));
+  } else if (modelNumber === 512) {
+    // 10-player device, measured from hardware: players 1-2 on bits 6-7 of byte 2 (XOR 192),
+    // players 3-10 on byte 4 (XOR 255) via a table that is NOT Model 2012's ordering.
+    perTeam = 5;
     const val2 = byte2 ^ 192;
-    const setBits2 = [];
-    if (val2 & 64)  setBits2.push(1); // bit 6 -> player 1
-    if (val2 & 128) setBits2.push(2); // bit 7 -> player 2
-    if (setBits2.length > 0) {
-      const playerNum = setBits2.length > 1 ? setBits2[Math.floor(Math.random() * setBits2.length)] : setBits2[0];
-      return { teamIdx: 0, playerIdx: playerNum - 1 };
-    }
-    const val4 = byte4 ^ 255;
-    if (val4 === 0) return null;
-    const setBits4 = [];
-    for (let bit = 0; bit < 8; bit++) { if (val4 & (1 << bit)) setBits4.push(bit); }
-    const bit = setBits4.length > 1 ? setBits4[Math.floor(Math.random() * setBits4.length)] : setBits4[0];
-    const BIT_TO_PLAYER_512 = [3, 4, 5, 10, 9, 8, 6, 7];
-    const playerNum = BIT_TO_PLAYER_512[bit];
-    if (playerNum >= 1 && playerNum <= 5)  return { teamIdx: 0, playerIdx: playerNum - 1 };
-    if (playerNum >= 6 && playerNum <= 10) return { teamIdx: 1, playerIdx: playerNum - 6 };
+    const g2 = [];
+    if (val2 & 64)  g2.push(1);
+    if (val2 & 128) g2.push(2);
+    groups.push(g2);
+    groups.push(bitsToPlayers(byte4 ^ 255, [3, 4, 5, 10, 9, 8, 6, 7]));
+  } else {
     return null;
   }
-  return null;
+
+  const toPlayer = (n) => {
+    if (n >= 1 && n <= perTeam)            return { teamIdx: 0, playerIdx: n - 1 };
+    if (n > perTeam && n <= perTeam * 2)   return { teamIdx: 1, playerIdx: n - perTeam - 1 };
+    return null;
+  };
+
+  const g = groups.find(x => x.length > 0);
+  if (!g) return null;
+  return toPlayer(g.length > 1 ? g[Math.floor(Math.random() * g.length)] : g[0]);
 }
 
 function handleScoreboardBuzz(byte4, byte2) {

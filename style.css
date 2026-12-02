@@ -6,7 +6,7 @@
 
 body {
   font-family: Arial, sans-serif;
-  background: #000;
+  background: #0d0d1a;   /* the bars either side of the 4:3 picture on a wide screen: dark display */
   color: #eee;
   height: 100vh;
   overflow: hidden;
@@ -683,7 +683,8 @@ body.prompts-on #sb-footer, body.prompts-on #ct-footer { margin-bottom: 20px; }
 #mod-dialog-content input[type="password"] { font-size: 0.9rem; padding: 2px; width: 120px; }
 #mod-dialog-content .mod-row .btn { padding: 3px 10px; margin: 0; font-size: 0.8rem; }
 #mod-dialog-content > .btn { display: block; margin: 8px auto 0; padding: 6px 36px; }
-#mod-status { min-height: 2.6em; margin: 6px 0 0; font-size: 0.85rem; line-height: 1.3; text-align: left; }
+#mod-status { min-height: 2.6em; margin: 6px 0 0; font-size: 0.85rem; line-height: 1.3; text-align: left; color: #6cf; }
+#mod-status.bad { color: #f88; }
 
 /* Change Channel / Transmitter Code dialog */
 #hw-dialog {
@@ -800,3 +801,102 @@ body.prompts-on #sb-footer, body.prompts-on #ct-footer { margin-bottom: 20px; }
   padding: 10px 0;
   text-align: right;
 }
+
+/* Display Settings window: beside the menu item (positioned by app.js) */
+#disp-dialog { position: absolute; z-index: 300; }
+#disp-dialog-content {
+  position: relative;
+  background: #1a1a3a;
+  border: 2px solid #0078d4;
+  border-radius: 8px;
+  padding: 12px 18px;
+  color: #eee;
+  width: 200px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+}
+#disp-dialog-content h3 { margin: 0 0 8px; font-size: 1.05rem; }
+
+/* ══════════ LIGHT DISPLAY (Set-up Options > Display Settings) ══════════
+   Everything above is the dark display. These rules re-colour it; layout is untouched. The
+   splash screen keeps its dark overlay (it sits on a photo). */
+body.theme-light { background: #e9edf5; color: #1a1a2e; }   /* light display: light bars */
+body.theme-light #app-container { background: #f2f5fa; }
+body.theme-light #splash { color: #eee; }
+body.theme-light #splash-msgbox-content { background: #fff; color: #1a1a2e; }
+body.theme-light #splash-msgbox-text { color: #1a1a2e; }
+body.theme-light #splash-msgbox-text a { color: #0a5aa8; }
+
+/* menu */
+body.theme-light #menu { background: #e8eef8; }
+body.theme-light #tab-bar { background: #1f6fbf; }
+body.theme-light .tab { color: #fff; }
+body.theme-light .tab:hover { background: #3a86d4; }
+body.theme-light .tab-dropdown { background: #fff; border-color: #1f6fbf; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+body.theme-light .tab-dropdown a,
+body.theme-light .tab-dropdown-check { color: #1a1a2e; }
+body.theme-light .tab-dropdown a:hover,
+body.theme-light .tab-dropdown-check:hover { background: #dbe8f8; }
+body.theme-light .tab-dropdown-label { color: #3a6a9a; }
+body.theme-light #menu-options-summary { border-top-color: #1f6fbf; }
+body.theme-light #menu-options-summary h3,
+body.theme-light .team-section h3,
+body.theme-light #settings-panel h3 { color: #1b5fa6; }
+body.theme-light .summary-row { color: #223; }
+body.theme-light .summary-label { color: #556; }
+body.theme-light .field-row label,
+body.theme-light .setting-row label { color: #445; }
+body.theme-light .field-row input[type="text"],
+body.theme-light .setting-row input[type="text"] { background: #fff; color: #111; border-color: #1f6fbf; }
+body.theme-light #menu-footer { border-top-color: #1f6fbf; }
+
+/* scoreboards */
+body.theme-light #scoreboard,
+body.theme-light #cutthroat,
+body.theme-light #stats { background: #e9edf5; }
+body.theme-light .timer-box { background: #fff; border-color: #1f6fbf; }
+body.theme-light .timer-box .timer-label { color: #2b5ca8; }
+body.theme-light .timer-box .timer-value { color: #111; }
+body.theme-light .timer-box.expired { border-color: #c0392b; }
+body.theme-light .timer-box.expired .timer-value { color: #c0392b; }
+body.theme-light #buzz-team-label { background: #fff; color: #a06c00; }
+body.theme-light #buzz-player-label,
+body.theme-light #ct-buzz-player-label { background: #fff; color: #17701f; }
+body.theme-light .score-box,
+body.theme-light #ct-buzz-score-box { background: #e3f3e3; border-color: #2a9d2a; }
+body.theme-light .score-box .score-value,
+body.theme-light #ct-buzz-score-box .score-value { color: #111; }
+body.theme-light .score-box .score-team-name { color: #444; }
+body.theme-light .score-box.highlight { border-color: #e0a800; box-shadow: 0 0 14px 3px rgba(224,168,0,0.7); }
+body.theme-light .ct-row { background: #fff; border-color: #1f6fbf; }
+body.theme-light .ct-row.highlight { border-color: #e0a800; box-shadow: 0 0 10px 2px rgba(224,168,0,0.6); }
+body.theme-light .ct-row .ct-name,
+body.theme-light .ct-row .ct-score { color: #111; }
+
+/* messages, dialogs, moderator */
+body.theme-light #sb-msgbox-content,
+body.theme-light #menu-msgbox-content,
+body.theme-light #hw-dialog-content,
+body.theme-light #mod-dialog-content,
+body.theme-light #disp-dialog-content { background: #fff; border-color: #1f6fbf; color: #1a1a2e; }
+body.theme-light #sb-msgbox-text,
+body.theme-light #menu-msgbox-text { color: #1a1a2e; }
+body.theme-light #menu-msgbox-text a { color: #0a5aa8; }
+body.theme-light #hw-dialog-status { color: #0a5aa8; }
+body.theme-light #mod-status { color: #0a5aa8; }
+body.theme-light #mod-status.bad { color: #c0392b; }
+body.theme-light .mod-group-title { color: #2b5ca8; }
+body.theme-light .mod-x { color: #666; }
+body.theme-light .mod-x:hover { color: #000; }
+body.theme-light #mod-panel { background: #fff; border-color: #1f6fbf; color: #111; }
+body.theme-light #mod-panel.large #mod-text .mod-answer { color: #a06c00; }
+body.theme-light #mod-count,
+body.theme-light #mod-panel[data-empty="1"] #mod-text { color: #556; }
+body.theme-light #operator-prompt { color: #334; background: rgba(255,255,255,0.75); }
+
+/* stats */
+body.theme-light #stats-header h2,
+body.theme-light .stats-section h3 { color: #1b5fa6; }
+body.theme-light .stats-table th,
+body.theme-light .stats-table td { border-color: #1f6fbf; }
+body.theme-light .stats-table th { background: #1f6fbf; color: #fff; }
+body.theme-light .stats-table td { background: #fff; color: #111; }

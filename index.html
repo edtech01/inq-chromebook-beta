@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inquisitor 1.2 — Academic Quick Recall</title>
-  <link rel="stylesheet" href="style.css?v=22">
+  <link rel="stylesheet" href="style.css?v=29">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1a1a2e">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -16,8 +16,7 @@
 <div id="splash" class="screen active">
   <div id="splash-overlay">
     <div id="splash-vid-pid"></div>
-    <div id="splash-status">Searching for Inquisitor device…</div>
-    <div style="margin-top:14px;">
+    <div id="splash-status">Searching for Inquisitor device…</div>    <div style="margin-top:14px;">
       <button id="btn-connect" class="btn btn-primary" style="display:none;">CONNECT</button>
       <button id="btn-exit"    class="btn btn-danger"  style="display:none;">EXIT</button>
       <button id="btn-menu"    class="btn btn-success" style="display:none;">MENU</button>
@@ -48,9 +47,10 @@
     </div>
     <div class="tab">Set-up Options
       <div class="tab-dropdown">
-        <a href="#">Display Settings</a>
+        <a href="#" id="menu-opt-display" data-keep-open>Display Settings…</a>
         <a href="#" id="menu-opt-channel">Change Channel…</a>
         <a href="#" id="menu-opt-unit">Change Transmitter Code…</a>
+        <a href="#" id="menu-opt-factory">Restore Factory Settings…</a>
       </div>
     </div>
     <div class="tab">Scoreboards
@@ -132,6 +132,7 @@
     <!-- Current Options Summary -->
     <div id="menu-options-summary">
       <h3>Current Options</h3>
+      <div class="summary-row" id="summary-channel-row" style="display:none;"><span class="summary-label">Channel:</span> <span id="summary-channel">--</span></div>
       <div class="summary-row"><span class="summary-label">Keep Match Stats:</span> <span id="summary-keep-stats">Off</span></div>
       <div class="summary-row"><span class="summary-label">Voice Spotter:</span> <span id="summary-voice-spotter">Off</span></div>
       <div class="summary-row"><span class="summary-label">Computer Moderator:</span> <span id="summary-computer-moderator">Off</span></div>
@@ -165,6 +166,18 @@
       <div>
         <button id="hw-send" class="btn btn-primary">Send</button>
         <button id="hw-close" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Display Settings: light or dark display (opens to the right of the menu option) -->
+  <div id="disp-dialog" style="display:none;">
+    <div id="disp-dialog-content">
+      <button id="disp-close" class="mod-x" title="Close">&times;</button>
+      <h3>Display</h3>
+      <div class="mod-group">
+        <label><input type="radio" name="disp-theme" value="dark" checked> Dark display</label>
+        <label><input type="radio" name="disp-theme" value="light"> Light display</label>
       </div>
     </div>
   </div>
@@ -363,7 +376,7 @@
   <div id="operator-prompt"></div>
 
 </div><!-- #app-container -->
-<script src="app.js?v=58"></script>
-<script src="moderator.js?v=9"></script>
+<script src="app.js?v=71"></script>
+<script src="moderator.js?v=11"></script>
 </body>
 </html>

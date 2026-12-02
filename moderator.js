@@ -245,7 +245,7 @@ function modUpdateMenu() {
 function modStatus(msg, bad) {
   const el = $('mod-status');
   el.textContent = msg;
-  el.style.color = bad ? '#f88' : '#6cf';
+  el.classList.toggle('bad', !!bad);   // colours come from the stylesheet (light and dark displays)
 }
 
 // "Load" fetches the set; once it is loaded the same button reads "Done" and closes the window.
@@ -387,6 +387,22 @@ function modCloseDialog() {
   $('mod-dialog').hidden = true;
   $('mod-dialog').style.display = 'none';
   $('mod-password').value = '';
+}
+
+// Back to the as-installed state: no question set, no sign-in, windows closed (the settings
+// themselves -- on/off and display mode -- are reset by restoreDefaultSetup() in app.js).
+function modResetAll() {
+  modStopSpeech();
+  mod.set = [];
+  mod.idx = -1;
+  mod.open = false;
+  mod.loaded = false;
+  mod.label = '';
+  mod.password = '';
+  mod.paidStatus = null;
+  mod.answerShown = false;
+  modCloseDialog();
+  modUpdateLoadButton();
 }
 
 function initModerator() {

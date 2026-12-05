@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## This is InqChrome1_2 — the development copy
 
-InqChrome1_2 was copied from `InqChrome1_1` (the live operator app, `edtech01.github.io/inq-chromebook-install`) on 2026-11-13 to develop the next version without touching it. **Never edit, commit to or push `InqChrome1_1` from work on this folder.** This folder has its own git history and is meant for its own GitHub repo and Pages site (not yet created/connected).
+InqChrome1_2 was copied from `InqChrome1_1` (the live operator app, `edtech01.github.io/inq-chromebook-install`) on 2026-11-13 to develop the next version without touching it. **Never edit, commit to or push `InqChrome1_1` from work on this folder.** This folder has its own git history; its beta is published at github.com/edtech01/inq-chromebook-beta (Pages: edtech01.github.io/inq-chromebook-beta).
 
 Both Pages sites live on the same origin, `edtech01.github.io`, so they share Cache Storage and localStorage. Keep the three isolation points below or testing 1.2 on a Chromebook can break the operator's 1.1:
 - `sw.js`: cache names start with `CACHE_PREFIX` (`inq12-`), and `activate` deletes only caches with that prefix. Bump the part after the prefix (`inq12-v1`, `inq12-v2`, ...) where the notes below say "bump `CACHE`".
